@@ -11,7 +11,6 @@ Usage: python src/noise_pert.py MODEL STEPS OUT.json [probe]
        (probe: time one application of D and stop)
 """
 import json
-import multiprocessing as mp
 import os
 import sys
 import time
@@ -91,7 +90,7 @@ def main():
     else:
         sel = sorted(set(list(range(0, 40)) + list(range(40, 200, 8)) + list(range(200, steps, 25)) + [steps - 1]))
     t0 = time.time()
-    with mp.get_context('fork').Pool(int(os.environ.get('NPROC', '4'))) as pool:
+    with ns.make_pool(name, 8) as pool:
         Ds = pool.map(D, [rhos[m] for m in sel], chunksize=1)
     print(f'{name}: {len(sel)} applications of D in {time.time()-t0:.0f}s', flush=True)
 

@@ -95,6 +95,37 @@ Runs: `python src/noise_sim.py MODEL STEPS TRAJECTORIES OUT.json p1 p2 ...`,
 `python src/noise_pert.py MODEL STEPS OUT.json`, `python src/plot_noise.py` (matplotlib).
 Data: `results/noise/`.
 
+On TFIM-4 the noisy step is also iterated exactly, as an Aer superoperator (no sampling), to
+measure $`\gamma = 1-|\lambda_2| = 0.031`$ and $`\varepsilon_{\rm sys} = 1.05\times10^{-4}`$ of the
+noiseless step, the bound $`p_c = 1.1\times10^{-8}`$ for $`\eta = 0.005`$, and the overlap at
+$`p = k\,p_c`$ for $`k = 0.25`$ to $`10^4`$:
+
+![TFIM-4 exact noisy channel](results/gate_noise/tfim-4.svg)
+
+### Reproducing the notes
+
+Every figure and table of the notes' results (sections 16.1 to 16.6) comes from one command below.
+Data is stored in `results/`; the plot scripts only read it. Requirements: `requirements.txt`
+(numpy, scipy, qiskit, qiskit-aer, matplotlib for `plot_noise.py`).
+
+| notes | what | command | output |
+|---|---|---|---|
+| 16.1, 16.4 | exact step, overlap curves | `python src/run_all.py` | `results/*.csv`, `results/*_overlap.svg`, `results/summary.json` |
+| 16.4, table (64) | full circuit in Aer, 100 shots | `python src/run_circuit.py` then `python src/plot_circuit.py` | `results/circuit/` |
+| 16.4 | three models in one figure | `python src/plot_circuit_notes.py` | `results/circuit/all_circuit_notes.svg` |
+| 16.3, 16.5 | gate counts, $`\gamma`$, $`\varepsilon_{\rm sys}`$, $`p_c`$, runs $`k = 0.25 \dots 4`$ | `python src/gate_noise.py` | `results/gate_noise/tfim-4.json` |
+| 16.5 | runs $`k = 10 \dots 10^4`$ | `python src/gate_noise_more.py 10 30 100 300 1000 3000 10000` | same file |
+| 16.5 | figure | `python src/gate_noise_plot.py` | `results/gate_noise/tfim-4.svg` |
+| 16.6 | trajectories, TFIM-4 | `python src/noise_sim.py TFIM-4 300 2000 results/noise/tfim4.json 1e-7 1e-6 1e-5 1e-4 1e-3` | `results/noise/tfim4.json` |
+| 16.6 | trajectories, TFIM-6 | `python src/noise_sim.py TFIM-6 300 400 results/noise/tfim6.json 1e-7 1e-6 1e-5` | `results/noise/tfim6.json` |
+| 16.6 | trajectories, Hubbard-4 | `python src/noise_sim.py Hubbard-4 200 96 results/noise/hubbard4.json 1e-7 1e-6 1e-5` | `results/noise/hubbard4.json` |
+| 16.6 | Hubbard-4, low noise | `python src/noise_sim.py Hubbard-4 200 2000 results/noise/hubbard4_low.json 1e-9 1e-8` | `results/noise/hubbard4_low.json` |
+| 16.6 | first-order response near $`p_c`$ | `python src/noise_pert.py TFIM-4 300 results/noise/pert_tfim4.json` (and `TFIM-6`) | `results/noise/pert_tfim*.json` |
+| 16.6 | figures and plateau table | `python src/plot_noise.py` | `results/noise/*.png` |
+
+`noise_sim.py` and `noise_pert.py` use `NPROC` worker processes (default 4); they run on Linux,
+macOS, Colab and Windows. The large Hubbard-4 runs take hours on a laptop.
+
 ---
 
 ### 1. The Lindblad master equation
@@ -529,7 +560,7 @@ e^{-iHt} \approx \Big(e^{-iH_X\delta/2}\,e^{-iH_{ZZ}\delta}\,e^{-iH_X\delta/2}\B
 The coupling gate (25) is exact, with $`\theta_l = \arg f(s_l)`$:
 
 ```math
-\tilde A_l = \big(R_z(\theta_l)\otimes I\big)\,e^{-ic_l\,X\otimes A}\,\big(R_z(-\theta_l)\otimes I\big), \qquad c_l = \tfrac{\tau_s}{2}\tfrac{\sqrt\tau}{r}\,|w_lf(s_l)| \qquad (45)
+\tilde A_l = \big(R_z(\theta_l)\otimes I\big)\,e^{-ic_l\,X\otimes A}\,\big(R_z(-\theta_l)\otimes I\big), \qquad c_l = \tfrac12\tfrac{\sqrt\tau}{r}\,|w_lf(s_l)| \qquad (45)
 ```
 
 The circuit:

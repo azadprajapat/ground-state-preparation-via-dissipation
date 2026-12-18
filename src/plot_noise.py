@@ -15,8 +15,12 @@ import matplotlib.pyplot as plt
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results', 'noise')
 L = lambda f: json.load(open(os.path.join(OUT, f)))
-COL = {'1e-09': '#8a5cd0', '1e-08': '#d6589a', '1e-07': '#2a78d6', '1e-06': '#1baf7a',
-       '1e-05': '#eda100', '0.0001': '#e34948', '0.001': '#4a3c8f'}
+# colour-blind safe: black = no noise, blue = weak noise, orange = strong noise; line style separates levels
+BLUE, LBLUE, ORANGE, DORANGE = '#2e6f8e', '#7fb6d1', '#e69f00', '#9a6a00'
+STY = {'1e-09': (LBLUE, ':'), '1e-08': (LBLUE, '-'), '1e-07': (BLUE, '--'), '1e-06': (BLUE, '-'),
+       '1e-05': (ORANGE, '--'), '0.0001': (ORANGE, '-'), '0.001': (DORANGE, '-')}
+COL = {p: c for p, (c, _) in STY.items()}
+SECTOR = dict(lw=0.9, alpha=0.7, marker='o', ms=2.5, markevery=20)
 MODELS = [('TFIM-4', 'tfim4.json'), ('TFIM-6', 'tfim6.json'), ('Hubbard-4', 'hubbard4.json')]
 # first-order bound p_c of the draft noise analysis, and the target 1 - eta it is for
 BOUND = {'TFIM-4': (1.1e-8, 0.005), 'TFIM-6': (1.2e-9, 0.01)}
@@ -37,12 +41,12 @@ def full_scale(axes, low_noise_hubbard):
             noisy = {**L('hubbard4_low.json')['noisy'], **noisy}
         for p, v in noisy.items():
             y, s = np.array(v['p0']), np.array(v['p0_sem'])
-            a.plot(m, y, color=COL[p], lw=1.6, label=ex(p))
+            a.plot(m, y, color=COL[p], ls=STY[p][1], lw=1.6, label=ex(p))
             a.fill_between(m, y - s, y + s, color=COL[p], alpha=0.18, lw=0)
             if name == 'Hubbard-4':
-                a.plot(m, v['sector'], color=COL[p], lw=1.0, ls='--')
+                a.plot(m, v['sector'], color=COL[p], **SECTOR)
         if name == 'Hubbard-4':
-            a.plot([], [], color='#666', lw=1.0, ls='--', label='weight in half-filled sector')
+            a.plot([], [], color='#666', label='weight in half-filled sector (dotted markers)', **SECTOR)
         a.set_title(f"{name}: {d['n2']:,} CNOT + {d['n1']:,} one-qubit gates per step", fontsize=11)
         a.set_ylim(-0.02, 1.02)
         a.grid(alpha=0.25)
@@ -51,15 +55,15 @@ def full_scale(axes, low_noise_hubbard):
 
 
 def near_threshold(axes):
-    zc = ['#2a78d6', '#1baf7a', '#eda100', '#e34948', '#4a3c8f']
+    zs = [(BLUE, ':'), (BLUE, '-'), (ORANGE, ':'), (ORANGE, '--'), (ORANGE, '-')]
     for a, (name, f) in zip(axes[:2], [('TFIM-4', 'pert_tfim4.json'), ('TFIM-6', 'pert_tfim6.json')]):
         pc, eta = BOUND[name]
         d = L(f)
         m = np.arange(d['steps'] + 1)
         p0, sl = np.array(d['p0']), np.array(d['slope'])
         a.plot(m, p0, color='#111', lw=2.2, label='no noise')
-        for k, c in zip((0.5, 1, 2, 4, 8), zc):
-            a.plot(m, p0 + k * pc * sl, color=c, lw=1.6, label=r'$p = %g\,p_c$' % k)
+        for k, (c, ls) in zip((0.5, 1, 2, 4, 8), zs):
+            a.plot(m, p0 + k * pc * sl, color=c, ls=ls, lw=1.6, label=r'$p = %g\,p_c$' % k)
         a.axhline(1 - eta, color='#111', ls=':', lw=1.4)
         a.text(4, 1 - eta, r'target $1-\eta$ = %g' % (1 - eta), va='bottom', ha='left', fontsize=9)
         pstar = (p0[-1] - (1 - eta)) / -sl[-1]
@@ -77,13 +81,13 @@ def near_threshold(axes):
     p0 = np.array(d0['noiseless']['p0'])
     a.plot(m, p0, color='#111', lw=2.2, label='no noise')
     y9 = np.array(lo['1e-09']['p0'])
-    a.plot(m, p0 + 0.1 * (y9 - p0), color='#2a78d6', lw=1.4, ls='-.', label=r'$p=10^{-10}$ (scaled from $10^{-9}$)')
+    a.plot(m, p0 + 0.1 * (y9 - p0), color=BLUE, lw=1.4, ls='-.', label=r'$p=10^{-10}$ (scaled from $10^{-9}$)')
     for p in ('1e-09', '1e-08'):
         y, s = np.array(lo[p]['p0']), np.array(lo[p]['p0_sem'])
-        a.plot(m, y, color=COL[p], lw=1.6, label=ex(p))
+        a.plot(m, y, color=COL[p], ls=STY[p][1], lw=1.6, label=ex(p))
         a.fill_between(m, y - s, y + s, color=COL[p], alpha=0.18, lw=0)
-        a.plot(m, lo[p]['sector'], color=COL[p], lw=1.0, ls='--')
-    a.plot([], [], color='#666', lw=1.0, ls='--', label='weight in half-filled sector')
+        a.plot(m, lo[p]['sector'], color=COL[p], **SECTOR)
+    a.plot([], [], color='#666', label='weight in half-filled sector (dotted markers)', **SECTOR)
     a.axhline(0.995, color='#111', ls=':', lw=1.4)
     a.text(198, 0.985, 'target 0.995', va='top', ha='right', fontsize=9)
     a.set_ylim(0.6, 1.005)

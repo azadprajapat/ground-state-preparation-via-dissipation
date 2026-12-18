@@ -106,6 +106,15 @@ def build(name, n_chunks):
                 M_s=int(info['p']['M_s']), run=info['run'])
 
 
+def make_pool(name, n_chunks):
+    """Worker pool that shares G. With fork (Linux, macOS, Colab) workers inherit it;
+    otherwise (Windows) each worker rebuilds it once."""
+    n = int(os.environ.get('NPROC', '4'))
+    if 'fork' in mp.get_all_start_methods():
+        return mp.get_context('fork').Pool(n)
+    return mp.get_context('spawn').Pool(n, initializer=build, initargs=(name, n_chunks))
+
+
 def exact_noiseless(steps):
     half, U, gs, phi = G['half'], G['U'], G['gs'], G['phi']
     K0, K1 = U[:half, :half], U[half:, :half]
@@ -179,9 +188,8 @@ def main():
     p0, sec = exact_noiseless(steps)
     res['noiseless'] = dict(p0=p0, sector=sec)
     print(f'  noiseless: final p0 = {p0[-1]:.4f}', flush=True)
-    ctx = mp.get_context('fork')
     res['noisy'] = {}
-    with ctx.Pool(int(os.environ.get('NPROC', '4'))) as pool:
+    with make_pool(name, n_chunks) as pool:
         for p in ps:
             t0 = time.time()
             outs = pool.map(trajectory, [(p, steps, 1000 * i + 7) for i in range(traj)], chunksize=1)

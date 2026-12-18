@@ -430,7 +430,7 @@ e^{-iHt} \approx \Big(e^{-iH_X\delta/2}\,e^{-iH_{ZZ}\delta}\,e^{-iH_X\delta/2}\B
 The coupling gate (25) is exact, with $`\theta_l = \arg f(s_l)`$:
 
 ```math
-\tilde A_l = \big(R_z(\theta_l)\otimes I\big)\,e^{-ic_l\,X\otimes A}\,\big(R_z(-\theta_l)\otimes I\big), \qquad c_l = \tfrac{\tau_s}{2}\tfrac{\sqrt\tau}{r}\,|w_lf(s_l)| \qquad (45)
+\tilde A_l = \big(R_z(\theta_l)\otimes I\big)\,e^{-ic_l\,X\otimes A}\,\big(R_z(-\theta_l)\otimes I\big), \qquad c_l = \tfrac12\tfrac{\sqrt\tau}{r}\,|w_lf(s_l)| \qquad (45)
 ```
 
 The circuit:
