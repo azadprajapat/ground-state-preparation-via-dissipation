@@ -75,7 +75,7 @@ def convert():
             name = f'notes_fig{nfig}.svg'
             with open(os.path.join(FIG, name), 'w', encoding='utf-8') as fh:
                 fh.write(svg_standalone(svg))
-            md.append(f'![Figure {nfig}](docs/figures/{name})')
+            md.append(f'![Figure {nfig}](figures/{name})')
             cap = re.search(r'<figcaption>(.*?)</figcaption>', tok, re.S)
             if cap:
                 md.append(f'Figure {nfig}. {inline(cap.group(1))}')
