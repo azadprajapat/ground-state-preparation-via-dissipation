@@ -28,16 +28,12 @@ paper's three models (TFIM-4, TFIM-6, Hubbard-4). The full notes are reproduced
 
 ## Results at a glance
 
+A summary of notes section [16](#notes-16); the figures are there.
+
 ### Exact algorithm
 
 Overlap with the ground state, $`p_0 = \langle\psi_0|\rho|\psi_0\rangle`$, for the discrete-time
-algorithm on the paper's three models, starting from a state with $`p_0 = 0`$.
-
-![TFIM-4](results/tfim-4_overlap.svg)
-
-![TFIM-6](results/tfim-6_overlap.svg)
-
-![Hubbard-4](results/hubbard-4_overlap.svg)
+algorithm on the paper's three models, starting from a state with $`p_0 = 0`$:
 
 | model | $`\tau`$ | $`r`$ | final $`p_0`$ | total H-time |
 |---|---|---|---|---|
@@ -45,13 +41,13 @@ algorithm on the paper's three models, starting from a state with $`p_0 = 0`$.
 | TFIM-6 | 1 | 2 | 0.994 | 5166 |
 | Hubbard-4 | 0.5 | 2 | 0.997 | 7504 |
 
-All three models reach $`p_0 > 0.99`$ with one ancilla and one coupling operator $`A`$. The left
-panels show that a large step $`\tau`$ (1 or 0.5) works: the ground state is a fixed point of every
-step up to a small leak (about $`8\times10^{-5}`$ per step for TFIM-4, from the filter tail and the
-discretisation of $`K`$), so a large step mainly changes the speed of convergence. The right
-panels show the cost: each step is counted as $`\tau + 2rS_s`$ of Hamiltonian simulation (one sweep
-of $`W`$; the circuit's two sweeps simulate $`H`$ for about $`4rS_s`$), so preparing the ground
-state takes about $`10^3`$ to $`10^4`$ units of total Hamiltonian time.
+All three models reach $`p_0 > 0.99`$ with one ancilla and one coupling operator $`A`$. A large
+step $`\tau`$ (1 or 0.5) works: the ground state is a fixed point of every step up to a small leak
+(about $`8\times10^{-5}`$ per step for TFIM-4, from the filter tail and the discretisation of
+$`K`$), so a large step mainly changes the speed of convergence. The cost: each step is counted as
+$`\tau + 2rS_s`$ of Hamiltonian simulation (one sweep of $`W`$; the circuit's two sweeps simulate
+$`H`$ for about $`4rS_s`$), so preparing the ground state takes about $`10^3`$ to $`10^4`$ units of
+total Hamiltonian time.
 
 ### As a quantum circuit
 
@@ -67,12 +63,6 @@ the paper (notes [16.4](#notes-16)):
 | TFIM-6 | 7 | 14,332 | 14,411 | 0.994 | 0.992 |
 | Hubbard-4 | 9 | 89,024 | 149,515 | 0.997 | 0.998 |
 
-![TFIM-4 circuit](results/circuit/tfim-4_circuit.svg)
-
-![TFIM-6 circuit](results/circuit/tfim-6_circuit.svg)
-
-![Hubbard-4 circuit](results/circuit/hubbard-4_circuit.svg)
-
 The gate count per step is derived in notes section [14](#notes-14) and checked against the
 compiled TFIM-4 circuit in [16.3](#notes-16).
 
@@ -80,11 +70,9 @@ compiled TFIM-4 circuit in [16.3](#notes-16).
 
 The same gate-level circuit with a random Pauli error of probability $`p`$ after every gate
 ($`X`$, $`Y`$, $`Z`$ after a one-qubit gate, one of the 15 two-qubit Paulis after a CNOT) and an
-$`X`$ on the ancilla after a faulty reset (`src/noise_sim.py`, quantum trajectories). The step is
-compiled to CNOTs and one-qubit gates; black is the noiseless circuit. The theory behind the
-threshold $`p_c`$ is notes section [15](#notes-15).
-
-![Overlap with gate noise](results/noise/overlap_with_noise.png)
+$`X`$ on the ancilla after a faulty reset (`src/noise_sim.py`, quantum trajectories). The theory
+behind the threshold $`p_c`$ is notes section [15](#notes-15); the runs are Figures 11–13 in
+[16.5–16.6](#notes-16).
 
 Overlap the run settles at:
 
@@ -101,28 +89,16 @@ Overlap the run settles at:
   following steps cool it back. TFIM-6 is about ten times more sensitive than TFIM-4, with about
   26,000 gates per step against 4,400 and slower cooling.
 - **Hubbard-4** has no plateau. $`H`$ and $`A`$ conserve $`N_\uparrow`$ and $`N_\downarrow`$, so
-  an error that changes them is never cooled back. The dashed lines show the weight left in the
-  half-filled sector: it only decreases, towards the sector's share of all states (36 of 256).
-
-Around the bound $`p_c`$ of the first-order noise analysis ($`1.1\times10^{-8}`$ for TFIM-4 with
-target $`p_0 \ge 0.995`$, $`1.2\times10^{-9}`$ for TFIM-6 with target $`p_0 \ge 0.99`$):
-
-![Overlap near the threshold](results/noise/overlap_near_threshold.png)
-
-Below $`p_c`$ both TFIM runs settle above their target. The plateau meets the target at
-$`3.5\,p_c`$ for TFIM-4 and $`4.4\,p_c`$ for TFIM-6, so the bound holds and is pessimistic by
-that factor. These curves are the exact first-order response to the noise (`src/noise_pert.py`),
-since sampling cannot resolve a change of $`10^{-3}`$; they agree with the sampled runs at
-$`10^{-6}`$ (TFIM-4: 0.955 against 0.953) and $`10^{-7}`$ (TFIM-6: 0.951 against 0.948).
-For Hubbard-4 the overlap keeps falling even at $`10^{-9}`$, so a bound exists only for a run of
-fixed length. The $`10^{-10}`$ curve is the $`10^{-9}`$ run scaled by ten, not a run.
-
-On TFIM-4 the noisy step is also iterated exactly, as an Aer superoperator (no sampling), to
-measure $`\gamma = 1-|\lambda_2| = 0.031`$ and $`\varepsilon_{\rm sys} = 1.05\times10^{-4}`$ of the
-noiseless step, the bound $`p_c = 1.1\times10^{-8}`$ for $`\eta = 0.005`$, and the overlap at
-$`p = k\,p_c`$ for $`k = 0.25`$ to $`10^4`$ (notes [16.5](#notes-16)):
-
-![TFIM-4 exact noisy channel](results/gate_noise/tfim-4.svg)
+  an error that changes them is never cooled back. The weight left in the half-filled sector only
+  decreases, towards the sector's share of all states (36 of 256).
+- **The bound $`p_c`$** of the first-order noise analysis is $`1.1\times10^{-8}`$ for TFIM-4
+  (target $`p_0 \ge 0.995`$) and $`1.2\times10^{-9}`$ for TFIM-6 (target $`p_0 \ge 0.99`$). Below
+  it both runs settle above their target; the plateau meets the target at $`3.5\,p_c`$ and
+  $`4.4\,p_c`$, so the bound holds and is pessimistic by that factor. For Hubbard-4 the overlap
+  keeps falling even at $`10^{-9}`$, so a bound exists only for a run of fixed length.
+- **Exact check on TFIM-4:** iterating the noisy step as an Aer superoperator (no sampling) gives
+  $`\gamma = 1-|\lambda_2| = 0.031`$ and $`\varepsilon_{\rm sys} = 1.05\times10^{-4}`$, hence
+  $`p_c = 1.1\times10^{-8}`$ for $`\eta = 0.005`$ (notes [16.5](#notes-16)).
 
 ## Repository layout
 
