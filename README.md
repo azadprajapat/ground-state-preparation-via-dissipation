@@ -21,7 +21,7 @@ paper's three models (TFIM-4, TFIM-6, Hubbard-4). The full notes are reproduced
   | part | sections |
   |---|---|
   | From the Lindblad equation to one ancilla | [1. Master equation](#notes-1) · [2. Short-time solution](#notes-2) · [3. Trotter splitting](#notes-3) · [4. Hamiltonian step](#notes-4) · [5. Dissipative step](#notes-5) · [6. Ancilla dilation](#notes-6) · [7. Tracing out](#notes-7) |
-  | The jump operator | [8. Jump operator $`K`$](#notes-8) · [9. Discretizing](#notes-9) · [10. Sum of $`\tilde H_l`$](#notes-10) |
+  | The jump operator | [8. Jump operator K](#notes-8) · [9. Discretizing](#notes-9) · [10. Sum of H̃ₗ](#notes-10) |
   | The circuit | [11. Circuit](#notes-11) · [12. Blocks to gates](#notes-12) · [13. Final circuit](#notes-13) |
   | Cost and noise | [14. Cost](#notes-14) · [15. Noise](#notes-15) |
   | Results | [16. Examples](#notes-16) · [17. Open questions](#notes-17) |
